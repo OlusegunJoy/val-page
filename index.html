@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Be My Valentine 💖</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+<style>
+* { box-sizing:border-box; margin:0; padding:0; }
+
+body {
+  height:100vh;
+  overflow:hidden;
+  font-family:'Poppins',Arial,sans-serif;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  background: linear-gradient(135deg, #ff9a9e, #d291bc);
+  background-size: 400% 400%;
+  animation: bgShift 12s ease infinite;
+}
+
+@keyframes bgShift {0% {background-position:0% 0%;} 50% {background-position:100% 100%;} 100% {background-position:0% 0%;}}
+
+.card {
+  background: rgba(0,0,0,0.55);
+  width:420px;
+  height:320px;
+  padding:40px;
+  border-radius:35px;
+  text-align:center;
+  position:relative;
+  box-shadow:0 35px 70px rgba(0,0,0,0.35),0 15px 30px rgba(0,0,0,0.25);
+  opacity:0;
+  transform:scale(0);
+  transition:all 0.7s ease;
+  z-index:10;
+}
+
+.card.show {opacity:1; transform:scale(1);}
+.card h1 {
+  font-family:'Dancing Script', cursive;
+  font-size:28px;
+  margin-bottom:35px;
+  color:#fff;
+  font-weight:700;
+  text-shadow: 3px 3px 8px rgba(0,0,0,0.7);
+}
+
+button {
+  padding:12px 30px;
+  font-size:18px;
+  border:none;
+  border-radius:30px;
+  cursor:pointer;
+  font-family:'Poppins', sans-serif;
+  font-weight:600;
+  box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+  z-index:11;
+}
+
+#yes {background: linear-gradient(135deg,#ff4d6d,#ff6fa3); color:white; transition:transform 0.3s ease, box-shadow 0.3s ease;}
+#yes:hover {transform: scale(1.15) rotate(-3deg); box-shadow:0 10px 20px rgba(255,105,180,0.5);}
+#no {background: linear-gradient(135deg,#ccc,#eee); color:#333;}
+
+/* Cats in corners */
+.cat {position:absolute; font-size:28px;}
+.cat-top-left {top:10px; left:10px;}
+.cat-top-right {top:10px; right:10px;}
+.cat-bottom-left {bottom:10px; left:10px;}
+.cat-bottom-right {bottom:10px; right:10px;}
+
+/* Second / Final screen */
+.final {height:100vh; width:100vw; background: linear-gradient(135deg,#ff9a9e,#d291bc); background-size:400% 400%; animation:bgShift 12s ease infinite; display:flex; justify-content:center; align-items:center; flex-direction:column; overflow:hidden; position:relative; text-align:center;}
+.overlay-final {position:absolute;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.35); z-index:1;}
+
+#openBox {width:120px; height:80px; background:#fff; border-radius:10px; box-shadow:0 8px 25px rgba(0,0,0,0.3); position:relative; cursor:pointer; display:flex; justify-content:center; align-items:center; font-family:'Dancing Script', cursive; font-weight:700; color:#ff4d6d; font-size:18px; text-align:center; transition: transform 0.2s ease; z-index:10;}
+#openBox::before {content:""; position:absolute; width:0; height:0; border-left:60px solid transparent; border-right:60px solid transparent; border-bottom:40px solid #fff; top:-20px; left:0;}
+#openBox:hover {transform: scale(1.1);}
+
+.final h2 {font-family:'Dancing Script', cursive; font-size:36px; margin-bottom:20px; font-weight:700; color:#fff; text-shadow: 3px 3px 12px rgba(0,0,0,0.85); opacity:0; transition: opacity 1s ease;}
+.final img {width:250px; border-radius:20px; animation: pulse 1.5s infinite alternate; box-shadow:0 15px 30px rgba(0,0,0,0.35);}
+
+@keyframes pulse {from {transform: scale(1);} to {transform: scale(1.1);}}
+.heart {position:absolute; animation: float 6s linear infinite; pointer-events:none;}
+@keyframes float {from {transform: translateY(100vh) rotate(0deg); opacity:1;} to {transform: translateY(-10vh) rotate(360deg); opacity:0;}}
+.confetti {position:absolute; width:10px; height:10px; background:rgba(255,255,255,0.9); top:0; animation: fall 4s linear infinite;}
+@keyframes fall {0% {transform: translateY(0) rotate(0deg);} 100% {transform: translateY(100vh) rotate(360deg);}}
+.bigHeart {position:absolute; font-size:80px; top:50%; left:50%; transform:translate(-50%,-50%) scale(0); color:#ff4d6d; z-index:20; transition: transform 1s ease;}
+.sparkle {position:absolute; width:6px; height:6px; background:white; border-radius:50%; opacity:0.8; animation: drift 5s linear infinite;}
+@keyframes drift {0% {transform: translateY(0) scale(0.5); opacity:0.8;} 50% {opacity:1;} 100% {transform: translateY(100vh) scale(1); opacity:0;}}
+</style>
+</head>
+<body>
+
+<div class="card" id="card">
+  <h1>Oluwanifesimi 💖<br>Will you be my Valentine? 💘</h1>
+  
+  <button id="yes">Yes 💖</button>
+  <button id="no">No 💔</button>
+
+  <!-- Cats in corners -->
+  <div class="cat cat-top-left">🥺</div>
+  <div class="cat cat-top-right">🥺</div>
+  <div class="cat cat-bottom-left">🥺</div>
+  <div class="cat cat-bottom-right">🥺</div>
+</div>
+
+<audio id="sound" src="https://www.soundjay.com/button/sounds/button-3.mp3" preload="auto"></audio>
+
+<script>
+const card = document.getElementById("card");
+const noBtn = document.getElementById("no");
+const yesBtn = document.getElementById("yes");
+const sound = document.getElementById("sound");
+
+setTimeout(()=>{ card.classList.add("show"); },3000);
+
+function playSound(){ sound.currentTime=0; sound.play().catch(e=>console.log("Sound blocked:",e)); }
+
+function escapeSmooth(){
+  const cardRect = card.getBoundingClientRect();
+  const btnRect = noBtn.getBoundingClientRect();
+  const maxX = cardRect.width - btnRect.width;
+  const maxY = cardRect.height - btnRect.height;
+  const x = Math.random() * maxX;
+  const y = Math.random() * maxY;
+  noBtn.style.transition="transform 0.15s ease";
+  noBtn.style.transform=`translate(${x}px,${y}px)`;
+}
+
+document.addEventListener("mousemove",(e)=>{
+  const rect=noBtn.getBoundingClientRect();
+  const distance=Math.hypot(e.clientX-(rect.left+rect.width/2), e.clientY-(rect.top+rect.height/2));
+  if(distance<100) escapeSmooth();
+});
+document.addEventListener("touchmove",escapeSmooth,{passive:true});
+
+/* YES CLICK */
+yesBtn.addEventListener("click",()=>{
+  playSound();
+  for(let i=0;i<20;i++){
+    const heart=document.createElement("div");
+    heart.className="heart";
+    heart.innerText="💖";
+    heart.style.left=yesBtn.offsetLeft + yesBtn.offsetWidth/2 + "px";
+    heart.style.top=yesBtn.offsetTop + yesBtn.offsetHeight/2 + "px";
+    heart.style.fontSize=Math.random()*12+14+"px";
+    heart.style.animationDuration=Math.random()*2+2+"s";
+    document.body.appendChild(heart);
+    setTimeout(()=>heart.remove(),5000);
+  }
+
+  document.body.innerHTML=`
+  <div class="final" id="finalScreen">
+    <div class="overlay-final"></div>
+    <div id="openBox">💌 Click to Open</div>
+  </div>`;
+
+  const finalScreen = document.getElementById("finalScreen");
+
+  // Floating sparkles
+  for(let i=0;i<30;i++){
+    const s=document.createElement("div");
+    s.className="sparkle";
+    s.style.left=Math.random()*100+"vw";
+    s.style.top=Math.random()*100+"vh";
+    s.style.width=Math.random()*3+3+"px";
+    s.style.height=Math.random()*3+3+"px";
+    s.style.animationDuration=(Math.random()*4+4)+"s";
+    finalScreen.appendChild(s);
+  }
+
+  const openBox = document.getElementById("openBox");
+  openBox.addEventListener("click",()=>{
+    playSound();
+    openBox.style.display="none";
+
+    // BIG heart grows huge
+    const bigHeart = document.createElement("div");
+    bigHeart.className="bigHeart";
+    bigHeart.innerText="💖";
+    finalScreen.appendChild(bigHeart);
+    setTimeout(()=>bigHeart.style.transform="translate(-50%,-50%) scale(5)",50); // very big
+
+    setTimeout(()=>{
+      // explode lots of small hearts falling over text/GIF
+      for(let i=0;i<50;i++){
+        const h=document.createElement("div");
+        h.className="heart";
+        h.innerText="💖";
+        h.style.left=Math.random()*100+"vw";
+        h.style.top="-10px";
+        h.style.fontSize=Math.random()*25+10+"px";
+        h.style.animationDuration=(Math.random()*3+2)+"s";
+        finalScreen.appendChild(h);
+        setTimeout(()=>h.remove(),6000);
+      }
+      bigHeart.remove();
+
+      // Show text
+      const text = document.createElement("h2");
+      text.innerText="Oluwanifesimi, you just made my heart so happy 💖 I love you forever 💘";
+      finalScreen.appendChild(text);
+      setTimeout(()=>text.style.opacity=1,100);
+
+      // Show hug GIF
+      const gif = document.createElement("img");
+      gif.src="https://media.giphy.com/media/26ufdipQqU2lhNA4g/giphy.gif";
+      gif.alt="Hug GIF";
+      finalScreen.appendChild(gif);
+
+    },1200);
+  });
+});
+</script>
+</body>
+</html>
